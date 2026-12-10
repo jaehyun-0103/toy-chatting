@@ -84,10 +84,10 @@
 
 <img width="600" src=".github/assets/k6.PNG">
 
-### Owasp Zap
+### OWASP ZAP
 
-- **측정 범위**: 로컬 배포(`http://localhost`) 대상 Automated Scan 수행
-- **결과 해석**: SQL Injection·XSS 등 High/Critical 취약점은 탐지되지 않았으며, CSP 헤더(`unsafe-inline` / Wildcard) 관련 경고가 확인되어 운영 배포 시 Nginx 보안 헤더 정책 강화 대상으로 정리했습니다.
+- **측정 범위**: 로컬 환경(`http://localhost`) 대상 OWASP ZAP 2.15.0 Automated Scan 수행
+- **확인 결과**: 총 5건의 알림(CSP Wildcard / `unsafe-inline` 3건, Suspicious Comments, Modern Web Application)이 탐지되었으며, 인증이 필요한 API·WebSocket 구간은 자동 스캔 범위에 포함되지 않아 별도 인가 검증(`StompHandler`, Spring Security)으로 보완했습니다.
 
 <img width="1200" src=".github/assets/owasp%20zap.PNG">
 
