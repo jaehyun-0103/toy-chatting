@@ -1,0 +1,117 @@
+name: Deploy to Production
+
+on:
+  workflow_dispatch:
+  # push:
+  #   branches:
+  #     - main
+
+jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml
+
+  build-and-push:
+    needs: verify
+    runs-on: ubuntu-latest
+    outputs:
+      ecr_registry: ${{ steps.login-ecr.outputs.registry }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and push Backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          file: ./backend/Dockerfile
+          push: true
+          tags: ${{ steps.login-ecr.outputs.registry }}/toychatting-api:sha-${{ github.sha }}
+
+      - name: Build and push Frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          file: ./frontend/Dockerfile
+          push: true
+          tags: ${{ steps.login-ecr.outputs.registry }}/toychatting-frontend:sha-${{ github.sha }}
+
+  deploy-to-ec2:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Deploy on EC2 through Systems Manager
+        env:
+          AWS_REGION: ${{ secrets.AWS_REGION }}
+          EC2_INSTANCE_ID: ${{ secrets.EC2_INSTANCE_ID }}
+          ECR_REGISTRY: ${{ needs.build-and-push.outputs.ecr_registry }}
+          IMAGE_TAG: sha-${{ github.sha }}
+        run: |
+          set -euo pipefail
+          remote_command=$(printf 'AWS_REGION=%s\nECR_REGISTRY=%s\nIMAGE_TAG=%s\n' "$AWS_REGION" "$ECR_REGISTRY" "$IMAGE_TAG"; cat <<'EOF'
+          set -eu
+          cd /home/ubuntu/toy-chatting
+          sudo -u ubuntu git -C /home/ubuntu/toy-chatting pull --ff-only origin main
+
+          params_json=$(aws ssm get-parameters-by-path \
+            --region "$AWS_REGION" \
+            --path "/toychatting/prod" \
+            --with-decryption \
+            --output json)
+
+          umask 077
+          tmp_env=/home/ubuntu/toy-chatting/.env.prod.tmp
+          {
+            printf 'AWS_REGION=%s\n' "$AWS_REGION"
+            printf 'ECR_REGISTRY=%s\n' "$ECR_REGISTRY"
+            printf 'IMAGE_TAG=%s\n' "$IMAGE_TAG"
+            printf '%s\n' "$params_json" | jq -r '.Parameters[] | "\(.Name | split("/") | last)=\(.Value)"'
+          } > "$tmp_env"
+          chown ubuntu:ubuntu "$tmp_env"
+          chmod 600 "$tmp_env"
+          mv "$tmp_env" /home/ubuntu/toy-chatting/.env.prod
+
+          aws ecr get-login-password --region "$AWS_REGION" \
+            | docker login --username AWS --password-stdin "$ECR_REGISTRY"
+
+          docker compose --env-file /home/ubuntu/toy-chatting/.env.prod -f /home/ubuntu/toy-chatting/docker-compose.prod.yml config --quiet
+          docker compose --env-file /home/ubuntu/toy-chatting/.env.prod -f /home/ubuntu/toy-chatting/docker-compose.prod.yml pull
+          docker compose --env-file /home/ubuntu/toy-chatting/.env.prod -f /home/ubuntu/toy-chatting/docker-compose.prod.yml up -d --wait --wait-timeout 180
+          docker compose --env-file /home/ubuntu/toy-chatting/.env.prod -f /home/ubuntu/toy-chatting/docker-compose.prod.yml ps
+          EOF
+          )
+          parameters=$(jq -n --arg command "$remote_command" '{commands: [$command]}')
+          command_id=$(aws ssm send-command \
+            --instance-ids "$EC2_INSTANCE_ID" \
+            --document-name AWS-RunShellScript \
+            --comment "ToyChatting deploy ${IMAGE_TAG}" \
+            --parameters "$parameters" \
+            --query 'Command.CommandId' --output text)
+          aws ssm wait command-executed --command-id "$command_id" --instance-id "$EC2_INSTANCE_ID" || {
+            aws ssm get-command-invocation --command-id "$command_id" --instance-id "$EC2_INSTANCE_ID"
+            exit 1
+          }
+          aws ssm get-command-invocation --command-id "$command_id" --instance-id "$EC2_INSTANCE_ID" \
+            --query '{Status:Status,Output:StandardOutputContent,Error:StandardErrorContent}'

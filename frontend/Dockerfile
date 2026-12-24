@@ -1,5 +1,5 @@
 # 기본 Node.js 이미지를 사용
-FROM node:16-alpine AS build
+FROM node:20-alpine AS build
 
 # 작업 디렉토리 설정
 WORKDIR /app
@@ -8,16 +8,14 @@ WORKDIR /app
 COPY package*.json ./
 
 # 의존성 설치
-RUN npm install
+RUN npm ci
 
 # 소스 코드 복사
 COPY . .
 
-# 개발 서버 실행
-# CMD ["npm", "start"]
-
 # React 애플리케이션 빌드
-RUN NODE_OPTIONS="--max_old_space_size=8012" npm run build
+RUN npm run build
+# RUN NODE_OPTIONS="--max_old_space_size=8012" npm run build
 
 # Nginx를 기반으로 설정
 FROM nginx:alpine

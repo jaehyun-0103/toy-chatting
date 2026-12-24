@@ -1,20 +1,19 @@
-# Use a base image with Gradle
-FROM gradle:7.6-jdk17 AS build
+# Use a base image
+FROM eclipse-temurin:17-jdk-alpine AS build
 
 # Set the working directory
 WORKDIR /app
 
-# Copy the build.gradle and settings.gradle files
-COPY build.gradle settings.gradle ./
-
-# Copy the source code
+COPY gradlew settings.gradle build.gradle ./
+COPY gradle ./gradle
+RUN chmod +x gradlew
 COPY src ./src
 
 # Build the application
-RUN gradle --no-daemon build -x test
+RUN ./gradlew bootJar --no-daemon
 
 # Use a smaller image for running the application
-FROM eclipse-temurin:17-jdk-jammy
+FROM eclipse-temurin:17-jre-alpine
 
 # Set the working directory
 WORKDIR /app
@@ -26,4 +25,4 @@ COPY --from=build /app/build/libs/*.jar app.jar
 EXPOSE 8080
 
 # Run the application
-ENTRYPOINT ["java", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75.0", "-Duser.timezone=Asia/Seoul", "-jar", "app.jar"]
