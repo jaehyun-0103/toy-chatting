@@ -13,8 +13,6 @@ jobs:
   build-and-push:
     needs: verify
     runs-on: ubuntu-latest
-    outputs:
-      ecr_registry: ${{ steps.login-ecr.outputs.registry }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -66,14 +64,16 @@ jobs:
         env:
           AWS_REGION: ${{ secrets.AWS_REGION }}
           EC2_INSTANCE_ID: ${{ secrets.EC2_INSTANCE_ID }}
-          ECR_REGISTRY: ${{ needs.build-and-push.outputs.ecr_registry }}
           IMAGE_TAG: sha-${{ github.sha }}
         run: |
           set -euo pipefail
-          remote_command=$(printf 'AWS_REGION=%s\nECR_REGISTRY=%s\nIMAGE_TAG=%s\n' "$AWS_REGION" "$ECR_REGISTRY" "$IMAGE_TAG"; cat <<'EOF'
+          remote_command=$(printf 'AWS_REGION=%s\nIMAGE_TAG=%s\n' "$AWS_REGION" "$IMAGE_TAG"; cat <<'EOF'
           set -eu
           cd /home/ubuntu/toy-chatting
           sudo -u ubuntu git -C /home/ubuntu/toy-chatting pull --ff-only origin main
+
+          account_id=$(aws sts get-caller-identity --query Account --output text)
+          ECR_REGISTRY="${account_id}.dkr.ecr.${AWS_REGION}.amazonaws.com"
 
           params_json=$(aws ssm get-parameters-by-path \
             --region "$AWS_REGION" \
@@ -93,8 +93,8 @@ jobs:
           chmod 600 "$tmp_env"
           mv "$tmp_env" /home/ubuntu/toy-chatting/.env.prod
 
-          aws ecr get-login-password --region "$AWS_REGION" \
-            | docker login --username AWS --password-stdin "$ECR_REGISTRY"
+          ecr_password=$(aws ecr get-login-password --region "$AWS_REGION")
+          printf '%s\n' "$ecr_password" | docker login --username AWS --password-stdin "$ECR_REGISTRY"
 
           docker compose --env-file /home/ubuntu/toy-chatting/.env.prod -f /home/ubuntu/toy-chatting/docker-compose.prod.yml config --quiet
           docker compose --env-file /home/ubuntu/toy-chatting/.env.prod -f /home/ubuntu/toy-chatting/docker-compose.prod.yml pull
