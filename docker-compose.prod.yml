@@ -23,7 +23,7 @@ services:
       options:
         awslogs-region: ${AWS_REGION:?required}
         awslogs-group: /toychatting/prod
-        awslogs-stream-prefix: spring
+        awslogs-stream: spring
 
   nginx:
     image: ${ECR_REGISTRY:?required}/toychatting-frontend:${IMAGE_TAG:?required}
@@ -47,7 +47,7 @@ services:
       options:
         awslogs-region: ${AWS_REGION:?required}
         awslogs-group: /toychatting/prod
-        awslogs-stream-prefix: nginx
+        awslogs-stream: nginx
 
 networks:
   chatting:
