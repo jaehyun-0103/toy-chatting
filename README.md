@@ -56,13 +56,13 @@
 
 ## 🛠 Tech stack
 
-분야| 사용 기술|
-:--------:|:------------------------------:|
-**Backend** | <img src="https://img.shields.io/badge/SpringBoot-6DB33F?style=for-the-badge&logo=Spring&logoColor=white"> <img src="https://img.shields.io/badge/Spring%20Security-6DB33F?style=for-the-badge&logo=springsecurity&logoColor=white"> <br> <img src="https://img.shields.io/badge/Spring%20WebSocket-6DB33F?style=for-the-badge&logo=spring&logoColor=white"> <img src="https://img.shields.io/badge/mysql-4479A1?style=for-the-badge&logo=mysql&logoColor=white">
-**Frontend** | <img src="https://img.shields.io/badge/react-61DAFB?style=for-the-badge&logo=react&logoColor=black"> <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=TypeScript&logoColor=white"/> <img src="https://img.shields.io/badge/WebSocket%20API-FF6600?style=for-the-badge">
-**DevOps** | <img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white"> <img src="https://img.shields.io/badge/githubactions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white"/> <img src="https://img.shields.io/badge/NGINX-009639?style=for-the-badge&logo=nginx&logoColor=black"> <br> <img src="https://img.shields.io/badge/Amazon_EC2-FF9900?style=for-the-badge&logo=Amazon-EC2&logoColor=black"> <img src="https://img.shields.io/badge/Amazon_RDS-527FFF?style=for-the-badge&logo=amazonrds&logoColor=white"> <img src="https://img.shields.io/badge/Amazon_ECR-FF9900?style=for-the-badge&logoColor=white"> <img src="https://img.shields.io/badge/AWS_SSM-FF4F8B?style=for-the-badge&logoColor=white"> <img src="https://img.shields.io/badge/Amazon_CloudWatch-FF4F8B?style=for-the-badge&logo=amazoncloudwatch&logoColor=white">
-**Testing** | <img src="https://img.shields.io/badge/-JUnit5-25A162?style=for-the-badge&logo=junit5&logoColor=white"/> <img src="https://img.shields.io/badge/Mockito-FF9900?style=for-the-badge"> <img src="https://img.shields.io/badge/-k6-7D64FF?style=for-the-badge&logo=k6&logoColor=white"/> <img src="https://img.shields.io/badge/-ZAP-00549E?style=for-the-badge&logo=zap&logoColor=white"/>
-**etc** | <img src="https://img.shields.io/badge/Notion-000000?style=for-the-badge&logo=Notion&logoColor=white"/> <img src="https://img.shields.io/badge/postman-FF6C37?style=for-the-badge&logo=postman&logoColor=white"/>
+| 분야 | 사용 기술 |
+| --- | --- |
+| **Backend** | <img src="https://img.shields.io/badge/SpringBoot-6DB33F?style=for-the-badge&logo=Spring&logoColor=white"> <img src="https://img.shields.io/badge/Spring%20Security-6DB33F?style=for-the-badge&logo=springsecurity&logoColor=white"> <br> <img src="https://img.shields.io/badge/Spring%20WebSocket-6DB33F?style=for-the-badge&logo=spring&logoColor=white"> <img src="https://img.shields.io/badge/mysql-4479A1?style=for-the-badge&logo=mysql&logoColor=white"> |
+| **Frontend** | <img src="https://img.shields.io/badge/react-61DAFB?style=for-the-badge&logo=react&logoColor=black"> <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=TypeScript&logoColor=white"/> <img src="https://img.shields.io/badge/WebSocket%20API-FF6600?style=for-the-badge"> |
+| **DevOps** | <img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white"> <img src="https://img.shields.io/badge/githubactions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white"/> <img src="https://img.shields.io/badge/NGINX-009639?style=for-the-badge&logo=nginx&logoColor=black"> <img src="https://img.shields.io/badge/Amazon_EC2-FF9900?style=for-the-badge&logo=Amazon-EC2&logoColor=black"> <br> <img src="https://img.shields.io/badge/Amazon_RDS-527FFF?style=for-the-badge&logo=amazonrds&logoColor=white"> <img src="https://img.shields.io/badge/Amazon_ECR-FF9900?style=for-the-badge&logoColor=white"> <img src="https://img.shields.io/badge/AWS_SSM-FF4F8B?style=for-the-badge&logoColor=white"> <img src="https://img.shields.io/badge/Amazon_CloudWatch-FF4F8B?style=for-the-badge&logo=amazoncloudwatch&logoColor=white"> |
+| **Testing** | <img src="https://img.shields.io/badge/-JUnit5-25A162?style=for-the-badge&logo=junit5&logoColor=white"/> <img src="https://img.shields.io/badge/Mockito-FF9900?style=for-the-badge"> <img src="https://img.shields.io/badge/-k6-7D64FF?style=for-the-badge&logo=k6&logoColor=white"/> <img src="https://img.shields.io/badge/-ZAP-00549E?style=for-the-badge&logo=zap&logoColor=white"/> |
+| **etc** | <img src="https://img.shields.io/badge/Notion-000000?style=for-the-badge&logo=Notion&logoColor=white"/> <img src="https://img.shields.io/badge/postman-FF6C37?style=for-the-badge&logo=postman&logoColor=white"/> |
 
 <hr>
 
@@ -88,7 +88,7 @@
 | `GET` | `/api/chatrooms/{chatroom_id}/members` | 채팅방 참여 멤버 목록 조회 | JWT (방 멤버) |
 | `DELETE` | `/api/chatrooms/{chatroom_id}/delete` | 채팅방 퇴장 / 생성자 방 삭제 | JWT |
 | `POST` | `/api/invite/create` | 초대코드 발급 (8자리 · 1시간 유효) | JWT (방 생성자) |
-| `POST` | `/api/invite/join` | 초대코드로 비공개 방 참여 (1분 10회 제한) | JWT |
+| `POST` | `/api/invite/join` | 초대코드로 채팅방 참여 (1분 10회 제한) | JWT |
 | `GET` | `/api/messages/{chatroom_id}?beforeId={id}&size=20` | 채팅방 메시지 이력 조회 (ID 커서 Slice) | JWT (방 멤버) |
 | `PUT` | `/api/messages/{chatroom_id}/{message_id}` | 메시지 수정 (커밋 후 실시간 전파) | JWT (방 멤버 · 작성자) |
 | `GET` | `/actuator/health` | 운영 헬스체크 (상세 정보 미노출) | Public |
